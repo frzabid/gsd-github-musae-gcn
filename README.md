@@ -33,7 +33,17 @@ GitHub Social Network (MUSAE), Rozemberczki dkk. (2021), tersedia di [SNAP Stanf
 | `notebooks/02_ena_dan_training_gcn_mlp.ipynb` | ENA lengkap (termasuk Louvain), konstruksi tensor PyG, training MLP vs GCN untuk 5 seed, evaluasi |
 | `figures/` | Grafik hasil ENA dan evaluasi model |
 
-Notebook dijalankan di Google Colab (GPU) dengan Polars, NetworkX, PyTorch, dan PyTorch Geometric.
+Notebook dijalankan di Google Colab (GPU) dengan Polars, NetworkX, PyTorch, dan PyTorch Geometric. Daftar library ada di `requirements.txt`.
+
+## Cara menjalankan
+
+1. Unduh dataset dari [Kaggle](https://www.kaggle.com/datasets/rozemberczki/musae-github-social-network) atau [SNAP](https://snap.stanford.edu/data/github-social.html), lalu simpan ketiga berkas CSV di Google Drive pada folder `MyDrive/Musae/`.
+2. Buka notebook di Google Colab dan aktifkan GPU (Runtime → Change runtime type → GPU).
+3. Instal library: `pip install torch_geometric polars` (PyTorch, NetworkX, scikit-learn, dan Matplotlib sudah tersedia di Colab).
+4. Jalankan `01_analisis_dataset_awal.ipynb` untuk statistik awal, lalu `02_ena_dan_training_gcn_mlp.ipynb` untuk ENA, pelatihan, dan evaluasi. Notebook 02 akan meminta izin mount Google Drive.
+5. Jika menjalankan di luar Colab, hapus sel `google.colab` dan ubah path `/content/drive/MyDrive/Musae/` ke lokasi data Anda.
+
+Hasil dapat sedikit berbeda antar-run karena operasi GPU pada PyTorch Geometric tidak sepenuhnya deterministik.
 
 ## Model
 
@@ -43,12 +53,16 @@ Notebook dijalankan di Google Colab (GPU) dengan Polars, NetworkX, PyTorch, dan 
 - Post-proses: Dropout, Linear 64 → 2
 - Pelatihan: Adam (lr 0,01, weight decay 5×10⁻⁴), weighted cross-entropy, early stopping Macro F1 validasi (patience 30), split stratified 60/20/20, seed 0–4
 
-## Hasil sementara (data uji, rata-rata ± simpangan baku 5 seed)
+## Hasil akhir (data uji, rata-rata ± simpangan baku 5 seed)
 
 | Metrik | MLP | GCN |
 |---|---|---|
 | Macro F1 | 0,8068 ± 0,0072 | 0,8229 ± 0,0053 |
 | Accuracy | 0,8532 ± 0,0036 | 0,8637 ± 0,0044 |
+| Macro Precision | 0,8098 ± 0,0047 | 0,8220 ± 0,0072 |
+| Macro Recall | 0,8045 ± 0,0125 | 0,8245 ± 0,0093 |
 | ROC-AUC | 0,8917 ± 0,0064 | 0,9094 ± 0,0036 |
+| F1 kelas ML | 0,7121 ± 0,0133 | 0,7380 ± 0,0089 |
+| Recall kelas ML | 0,7038 ± 0,0341 | 0,7434 ± 0,0283 |
 
-Graph gain Macro F1: **+0,016**. GCN lebih tinggi dari MLP di kelima seed.
+Graph gain Macro F1: **+0,016 ± 0,008**. GCN lebih tinggi dari MLP di kelima seed, dengan peningkatan terbesar pada kelas minoritas ML (recall +0,040) tanpa penurunan pada kelas Web.
